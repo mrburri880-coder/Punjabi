@@ -23,7 +23,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 16px 24p
 </style>
 </head>
 <body>
-<header><div><h1>🎬 Punjabi 3D Studio</h1><small>Character playground · Punjabi episode planner</small></div><small>Free prototype</small></header>
+<header><div><h1>🎬 Sheru Bhai Punjabi 3D Studio</h1><small>Original Sheru Bhai character · Punjabi episode creator</small></div><small>Free prototype</small></header>
 <main>
 <section class="panel"><h2>3D Character Preview</h2><div class="stage" id="stage"><div class="tag">Drag to rotate · scroll/pinch to zoom</div></div>
 <div class="actions"><button class="primary" id="play">▶ Animate</button><button id="spin">360° turn</button><button id="reset">Reset view</button><button id="save">Save image</button></div>
@@ -52,16 +52,23 @@ const character=new THREE.Group();scene.add(character);const props=new THREE.Gro
 const material=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.85});
 function ball(parent,x,y,z,sx,sy,sz,c){const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),material(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m}
 function bar(parent,a,b,r,c){const v=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r*.85,r,v.length(),14),material(c));m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());m.castShadow=true;parent.add(m);return m}
-const torso=ball(character,0,1.62,0,.68,.78,.4,'#e6dfd0');
+// Sheru Bhai: black kurta, wavy hair, full beard and checkered shawl
+const torso=ball(character,0,1.62,0,.68,.78,.4,'#17191f');
 ball(character,0,2.68,0,.47,.52,.42,'#a96f48');
-ball(character,-.17,2.76,.37,.055,.065,.035,'#fff');ball(character,.17,2.76,.37,.055,.065,.035,'#fff');
-ball(character,-.17,2.76,.405,.023,.03,.015,'#171717');ball(character,.17,2.76,.405,.023,.03,.015,'#171717');
-ball(character,0,2.55,.4,.09,.045,.06,'#593426');
-const turban=ball(character,0,3.08,0,.5,.22,.46,'#b53239');ball(character,0,3.0,.3,.32,.1,.17,'#d94d50');
+ball(character,-.17,2.76,.37,.058,.068,.035,'#fff');ball(character,.17,2.76,.37,.058,.068,.035,'#fff');
+ball(character,-.17,2.76,.405,.024,.032,.015,'#171717');ball(character,.17,2.76,.405,.024,.032,.015,'#171717');
+ball(character,0,2.58,.405,.09,.045,.06,'#593426');
+ball(character,0,2.39,.31,.34,.28,.23,'#211b1a'); // full beard
+ball(character,-.14,2.52,.39,.16,.075,.07,'#211b1a');ball(character,.14,2.52,.39,.16,.075,.07,'#211b1a'); // moustache
+ball(character,0,3.08,-.01,.49,.2,.44,'#211a18'); // wavy hair cap
+for(let i=0;i<7;i++){const curl=ball(character,-.36+i*.12,3.15,.18,.11,.12,.12,'#30231f');}
+const scarfMat=(()=>{const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d');x.fillStyle='#eee9dc';x.fillRect(0,0,128,128);x.fillStyle='#202127';for(let y=0;y<128;y+=16)for(let z=0;z<128;z+=16)if((y/16+z/16)%2===0)x.fillRect(z,y,16,16);return new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(c),roughness:1,side:THREE.DoubleSide});})();
+const scarfA=new THREE.Mesh(new THREE.PlaneGeometry(.34,1.35),scarfMat);scarfA.position.set(-.34,1.72,.405);scarfA.rotation.z=-.1;character.add(scarfA);
+const scarfB=new THREE.Mesh(new THREE.PlaneGeometry(.34,1.35),scarfMat);scarfB.position.set(.34,1.72,.405);scarfB.rotation.z=.1;character.add(scarfB);
 const left=new THREE.Group(),right=new THREE.Group();left.position.set(-.61,2.08,0);right.position.set(.61,2.08,0);character.add(left,right);
-bar(left,new THREE.Vector3(0,0,0),new THREE.Vector3(-.15,-.62,0),.15,'#e6dfd0');bar(right,new THREE.Vector3(0,0,0),new THREE.Vector3(.15,-.62,0),.15,'#e6dfd0');
+bar(left,new THREE.Vector3(0,0,0),new THREE.Vector3(-.15,-.62,0),.15,'#17191f');bar(right,new THREE.Vector3(0,0,0),new THREE.Vector3(.15,-.62,0),.15,'#17191f');
 ball(left,-.15,-.65,0,.14,.14,.13,'#a96f48');ball(right,.15,-.65,0,.14,.14,.13,'#a96f48');
-bar(character,new THREE.Vector3(-.27,1.05,0),new THREE.Vector3(-.28,.2,0),.2,'#30384b');bar(character,new THREE.Vector3(.27,1.05,0),new THREE.Vector3(.28,.2,0),.2,'#30384b');
+bar(character,new THREE.Vector3(-.27,1.05,0),new THREE.Vector3(-.28,.2,0),.2,'#17191f');bar(character,new THREE.Vector3(.27,1.05,0),new THREE.Vector3(.28,.2,0),.2,'#17191f');
 ball(character,-.28,.13,.07,.23,.12,.34,'#252a34');ball(character,.28,.13,.07,.23,.12,.34,'#252a34');
 function clearProps(){while(props.children.length){const o=props.children.pop();o.geometry?.dispose();if(o.material)o.material.dispose()}}
 function setBackground(v){clearProps();scene.background=new THREE.Color(v==='sunset'?'#e5a476':'#a9c3d4');scene.fog.color.copy(scene.background);
