@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pa">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101522"><title>Punjabi 3D Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#101522;--panel:#1b2434;--line:#344158;--gold:#e8b96b;--muted:#aab5c7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f7f5;font:15px system-ui,-apple-system,sans-serif}
+header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+h1{font-size:21px;margin:0}header small,.muted{color:var(--muted)}main{max-width:1150px;margin:auto;padding:16px;display:grid;grid-template-columns:1.45fr 1fr;gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;min-width:0}
+.stage{height:min(58vh,560px);min-height:300px;position:relative;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at 50% 70%,#46566b,#171e2c 70%)}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y}.tag{position:absolute;top:12px;left:12px;background:#101522d9;padding:7px 10px;border-radius:8px;font-size:12px}
+h2{font-size:15px;margin:0 0 12px}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
+input,select,textarea,button{font:inherit;color:#fff;background:#273247;border:1px solid var(--line);border-radius:9px;padding:10px}
+input,select,textarea{width:100%}textarea{min-height:100px;resize:vertical;line-height:1.5}
+button{cursor:pointer}button.primary{background:var(--gold);border:0;color:#191919;font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:12px;color:var(--muted);line-height:1.5}.status{font-size:13px;color:#b9e5c3;min-height:20px;margin-top:8px}
+.bar{height:7px;border-radius:9px;background:#303c50;margin-top:12px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:var(--gold)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 16px 24px}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:10px}header{padding:14px}.stage{height:43vh;min-height:280px}}
+</style>
+</head>
+<body>
+<header><div><h1>🎬 Punjabi 3D Studio</h1><small>Character playground · Punjabi episode planner</small></div><small>Free prototype</small></header>
+<main>
+<section class="panel"><h2>3D Character Preview</h2><div class="stage" id="stage"><div class="tag">Drag to rotate · scroll/pinch to zoom</div></div>
+<div class="actions"><button class="primary" id="play">▶ Animate</button><button id="spin">360° turn</button><button id="reset">Reset view</button><button id="save">Save image</button></div>
+<div class="bar"><span id="progress"></span></div><div class="status" id="status" aria-live="polite"></div>
+<p class="hint">یہ ابتدائی 3D prototype ہے: کردار، لباس، پس منظر اور حرکت بدل کر preview دیکھیں۔ یہ ابھی مکمل 10–12 منٹ کی rendered animation یا lip-sync video export نہیں کرتا۔</p></section>
+<aside class="panel"><h2>Character & Episode Controls</h2>
+<label for="name">کردار کا نام</label><input id="name" value="Sheru Bhai" maxlength="50">
+<div class="grid"><div><label for="style">لباس / انداز</label><select id="style"><option value="hero">Sheru Bhai</option><option value="uncle">Chacha</option><option value="friend">Pind da dost</option></select></div><div><label for="motion">حرکت</label><select id="motion"><option value="talk">بات کر رہا ہے</option><option value="walk">چلنا</option><option value="dance">بھنگڑا</option><option value="idle">کھڑا رہنا</option></select></div></div>
+<label for="background">منظر</label><select id="background"><option value="village">پنجابی گاؤں</option><option value="studio">ٹاک شو اسٹوڈیو</option><option value="sunset">شام کا منظر</option></select>
+<label for="dialogue">پنجابی ڈائیلاگ</label><textarea id="dialogue">اوئے بھائی! اج پنڈ وچ کی نواں ہویا اے؟</textarea>
+<div class="actions"><button class="primary" id="apply">Apply changes</button><button id="speak">🔊 ڈائیلاگ سنیں</button></div>
+<label for="script">Episode script / scene notes</label><textarea id="script" placeholder="Scene 1: Sheru Bhai pind de chowk vich aunda ae..."></textarea>
+<div class="actions"><button id="add">Add scene note</button><button id="copy">Copy script</button></div>
+<p class="hint">آواز آپ کے iPhone/browser میں موجود speech voices سے چلے گی؛ پنجابی voice دستیاب ہونا device پر منحصر ہے۔</p>
+</aside>
+</main><footer>GitHub Pages starter · No paid API key · Requires internet for Three.js library</footer>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const el=s=>document.querySelector(s),stage=el('#stage'),status=el('#status');
+const scene=new THREE.Scene();scene.background=new THREE.Color('#a9c3d4');scene.fog=new THREE.Fog('#a9c3d4',13,30);
+const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(0,2.5,8.4);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;stage.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x526078,2));const sun=new THREE.DirectionalLight(0xffe4c1,2.7);sun.position.set(4,8,5);sun.castShadow=true;scene.add(sun);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(14,64),new THREE.MeshStandardMaterial({color:'#7e966d'}));ground.rotation.x=-Math.PI/2;ground.position.y=-.05;ground.receiveShadow=true;scene.add(ground);
+const character=new THREE.Group();scene.add(character);const props=new THREE.Group();scene.add(props);
+const material=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.85});
+function ball(parent,x,y,z,sx,sy,sz,c){const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),material(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m}
+function bar(parent,a,b,r,c){const v=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r*.85,r,v.length(),14),material(c));m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());m.castShadow=true;parent.add(m);return m}
+const torso=ball(character,0,1.62,0,.68,.78,.4,'#e6dfd0');
+ball(character,0,2.68,0,.47,.52,.42,'#a96f48');
+ball(character,-.17,2.76,.37,.055,.065,.035,'#fff');ball(character,.17,2.76,.37,.055,.065,.035,'#fff');
+ball(character,-.17,2.76,.405,.023,.03,.015,'#171717');ball(character,.17,2.76,.405,.023,.03,.015,'#171717');
+ball(character,0,2.55,.4,.09,.045,.06,'#593426');
+const turban=ball(character,0,3.08,0,.5,.22,.46,'#b53239');ball(character,0,3.0,.3,.32,.1,.17,'#d94d50');
+const left=new THREE.Group(),right=new THREE.Group();left.position.set(-.61,2.08,0);right.position.set(.61,2.08,0);character.add(left,right);
+bar(left,new THREE.Vector3(0,0,0),new THREE.Vector3(-.15,-.62,0),.15,'#e6dfd0');bar(right,new THREE.Vector3(0,0,0),new THREE.Vector3(.15,-.62,0),.15,'#e6dfd0');
+ball(left,-.15,-.65,0,.14,.14,.13,'#a96f48');ball(right,.15,-.65,0,.14,.14,.13,'#a96f48');
+bar(character,new THREE.Vector3(-.27,1.05,0),new THREE.Vector3(-.28,.2,0),.2,'#30384b');bar(character,new THREE.Vector3(.27,1.05,0),new THREE.Vector3(.28,.2,0),.2,'#30384b');
+ball(character,-.28,.13,.07,.23,.12,.34,'#252a34');ball(character,.28,.13,.07,.23,.12,.34,'#252a34');
+function clearProps(){while(props.children.length){const o=props.children.pop();o.geometry?.dispose();if(o.material)o.material.dispose()}}
+function setBackground(v){clearProps();scene.background=new THREE.Color(v==='sunset'?'#e5a476':'#a9c3d4');scene.fog.color.copy(scene.background);
+if(v==='village'){const house=new THREE.Mesh(new THREE.BoxGeometry(3,1.6,.3),material('#d7b98f'));house.position.set(-3,.8,-3);props.add(house);const roof=new THREE.Mesh(new THREE.ConeGeometry(2,1,4),material('#995c3c'));roof.position.set(-3,2,-3);roof.rotation.y=Math.PI/4;props.add(roof);for(let i=0;i<4;i++){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.08,.13,1.4,8),material('#68472f'));trunk.position.set(3+i*.5,.7,-4-i*.4);props.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(.65,12,10),material('#47774c'));crown.position.set(3+i*.5,1.65,-4-i*.4);props.add(crown)}}else if(v==='studio'){const wall=new THREE.Mesh(new THREE.BoxGeometry(12,5,.3),material('#252d45'));wall.position.set(0,2,-4);props.add(wall);for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.65,.07,12,40),material(i===1?'#e8b96b':'#6791b6'));ring.position.set(-3+i*3,2.4,-3.7);props.add(ring)}}else{const orb=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),new THREE.MeshBasicMaterial({color:'#ffce7c'}));orb.position.set(3,4,-5);props.add(orb)}}
+setBackground('village');
+let spinning=false,playing=false,started=0,drag=false,lastX=0;
+stage.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX});window.addEventListener('pointerup',()=>drag=false);window.addEventListener('pointermove',e=>{if(drag){character.rotation.y+=(e.clientX-lastX)*.008;lastX=e.clientX}});
+stage.addEventListener('wheel',e=>{camera.position.z=Math.max(5,Math.min(13,camera.position.z+e.deltaY*.008))},{passive:true});
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(stage);resize();
+function animate(t){requestAnimationFrame(animate);const s=t/1000,m=el('#motion').value;character.position.y=m==='walk'?Math.abs(Math.sin(s*5))*.12:m==='dance'?Math.abs(Math.sin(s*7))*.17:Math.sin(s*2)*.018;character.rotation.z=m==='walk'?Math.sin(s*5)*.06:0;left.rotation.z=m==='talk'?Math.sin(s*4)*.16:m==='dance'?Math.sin(s*7)*.75:0;right.rotation.z=-left.rotation.z;if(spinning)character.rotation.y+=.012;if(playing){const p=Math.min((t-started)/8000,1);el('#progress').style.width=(p*100)+'%';if(p>=1){playing=false;el('#play').textContent='▶ Animate'}}renderer.render(scene,camera)}requestAnimationFrame(animate);
+el('#play').onclick=()=>{playing=!playing;if(playing){started=performance.now();el('#progress').style.width='0%'}el('#play').textContent=playing?'❚❚ Pause':'▶ Animate'};
+el('#spin').onclick=()=>{spinning=!spinning;status.textContent=spinning?'360° rotation on':'Rotation stopped'};
+el('#reset').onclick=()=>{character.rotation.set(0,0,0);camera.position.set(0,2.5,8.4);status.textContent='View reset'};
+el('#save').onclick=()=>{const a=document.createElement('a');a.download='punjabi-3d-character.png';a.href=renderer.domElement.toDataURL('image/png');a.click();status.textContent='Image download requested'};
+el('#apply').onclick=()=>{const s=el('#style').value;torso.material.color.set(s==='uncle'?'#d9b56c':s==='friend'?'#719879':'#e6dfd0');turban.material.color.set(s==='uncle'?'#c78a38':s==='friend'?'#356c58':'#b53239');setBackground(el('#background').value);status.textContent='Character and scene updated'};
+el('#speak').onclick=()=>{if(!('speechSynthesis'in window)){status.textContent='Speech playback unavailable in this browser';return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(el('#dialogue').value);u.lang='pa-IN';u.rate=.9;speechSynthesis.speak(u);status.textContent='Using a device voice if Punjabi is installed'};
+el('#add').onclick=()=>{const s=el('#script');s.value+=(s.value?'\n\n':'')+'Scene: '+el('#dialogue').value;s.focus()};
+el('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('#script').value);status.textContent='Script copied'}catch(e){status.textContent='Clipboard not available; select and copy the script manually'}};
+</script></body></html>
