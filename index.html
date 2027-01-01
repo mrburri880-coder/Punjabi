@@ -83,7 +83,7 @@ el('#play').onclick=()=>{playing=!playing;if(playing){started=performance.now();
 el('#spin').onclick=()=>{spinning=!spinning;status.textContent=spinning?'360° rotation on':'Rotation stopped'};
 el('#reset').onclick=()=>{character.rotation.set(0,0,0);camera.position.set(0,2.5,8.4);status.textContent='View reset'};
 el('#save').onclick=()=>{const a=document.createElement('a');a.download='punjabi-3d-character.png';a.href=renderer.domElement.toDataURL('image/png');a.click();status.textContent='Image download requested'};
-el('#apply').onclick=()=>{const s=el('#style').value;torso.material.color.set(s==='uncle'?'#d9b56c':s==='friend'?'#719879':'#e6dfd0');turban.material.color.set(s==='uncle'?'#c78a38':s==='friend'?'#356c58':'#b53239');setBackground(el('#background').value);status.textContent='Character and scene updated'};
+el('#apply').onclick=()=>{const s=el('#style').value;torso.material.color.set(s==='uncle'?'#d9b56c':s==='friend'?'#719879':'#17191f');setBackground(el('#background').value);status.textContent='Outfit and scene updated'};
 el('#speak').onclick=()=>{if(!('speechSynthesis'in window)){status.textContent='Speech playback unavailable in this browser';return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(el('#dialogue').value);u.lang='pa-IN';u.rate=.9;speechSynthesis.speak(u);status.textContent='Using a device voice if Punjabi is installed'};
 el('#add').onclick=()=>{const s=el('#script');s.value+=(s.value?'\n\n':'')+'Scene: '+el('#dialogue').value;s.focus()};
 el('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('#script').value);status.textContent='Script copied'}catch(e){status.textContent='Clipboard not available; select and copy the script manually'}};
