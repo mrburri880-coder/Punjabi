@@ -2,7 +2,9 @@
 <html lang="pa">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101522"><title>Punjabi 3D Studio</title>
+<meta name="theme-color" content="#101522">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sheru 3D">
+<link rel="manifest" href="./manifest.webmanifest"><title>Punjabi 3D Studio</title>
 <style>
 :root{color-scheme:dark;--bg:#101522;--panel:#1b2434;--line:#344158;--gold:#e8b96b;--muted:#aab5c7}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f7f5;font:15px system-ui,-apple-system,sans-serif}
@@ -105,4 +107,5 @@ el("#saveProject").onclick=()=>{try{localStorage.setItem(PROJECT_KEY,JSON.string
 el("#exportProject").onclick=()=>{const blob=new Blob([JSON.stringify(currentProject(),null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="sheru-bhai-project.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);status.textContent="Project JSON exported."};
 try{const saved=localStorage.getItem(PROJECT_KEY);if(saved)applyProject(JSON.parse(saved))}catch(e){status.textContent="Saved project could not be loaded; you can import a JSON backup manually."}
 
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 </script></body></html>
