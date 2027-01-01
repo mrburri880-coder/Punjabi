@@ -58,6 +58,8 @@ ball(character,0,2.68,0,.47,.52,.42,'#a96f48');
 ball(character,-.17,2.76,.37,.058,.068,.035,'#fff');ball(character,.17,2.76,.37,.058,.068,.035,'#fff');
 ball(character,-.17,2.76,.405,.024,.032,.015,'#171717');ball(character,.17,2.76,.405,.024,.032,.015,'#171717');
 ball(character,0,2.58,.405,.09,.045,.06,'#593426');
+const mouth=ball(character,0,2.43,.435,.105,.018,.025,'#321713');
+const eyelids=[];for(const x of [-.17,.17]){const lid=ball(character,x,2.82,.414,.07,.008,.012,'#a96f48');eyelids.push(lid)}
 ball(character,0,2.39,.31,.34,.28,.23,'#211b1a'); // full beard
 ball(character,-.14,2.52,.39,.16,.075,.07,'#211b1a');ball(character,.14,2.52,.39,.16,.075,.07,'#211b1a'); // moustache
 ball(character,0,3.08,-.01,.49,.2,.44,'#211a18'); // wavy hair cap
@@ -78,13 +80,13 @@ let spinning=false,playing=false,started=0,drag=false,lastX=0;
 stage.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX});window.addEventListener('pointerup',()=>drag=false);window.addEventListener('pointermove',e=>{if(drag){character.rotation.y+=(e.clientX-lastX)*.008;lastX=e.clientX}});
 stage.addEventListener('wheel',e=>{camera.position.z=Math.max(5,Math.min(13,camera.position.z+e.deltaY*.008))},{passive:true});
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(stage);resize();
-function animate(t){requestAnimationFrame(animate);const s=t/1000,m=el('#motion').value;character.position.y=m==='walk'?Math.abs(Math.sin(s*5))*.12:m==='dance'?Math.abs(Math.sin(s*7))*.17:Math.sin(s*2)*.018;character.rotation.z=m==='walk'?Math.sin(s*5)*.06:0;left.rotation.z=m==='talk'?Math.sin(s*4)*.16:m==='dance'?Math.sin(s*7)*.75:0;right.rotation.z=-left.rotation.z;if(spinning)character.rotation.y+=.012;if(playing){const p=Math.min((t-started)/8000,1);el('#progress').style.width=(p*100)+'%';if(p>=1){playing=false;el('#play').textContent='▶ Animate'}}renderer.render(scene,camera)}requestAnimationFrame(animate);
+function animate(t){requestAnimationFrame(animate);const s=t/1000,m=el('#motion').value;const talking=window.__sheruSpeaking||m==='talk';mouth.scale.y=talking?(0.018+Math.abs(Math.sin(s*11))*.075):.018;mouth.position.y=talking?2.42+Math.abs(Math.sin(s*11))*.012:2.43;for(const lid of eyelids){const blink=(Math.sin(s*1.7)>0.992)?1:0;lid.scale.y=blink?.065:.008;}character.position.y=m==='walk'?Math.abs(Math.sin(s*5))*.12:m==='dance'?Math.abs(Math.sin(s*7))*.17:Math.sin(s*2)*.018;character.rotation.z=m==='walk'?Math.sin(s*5)*.06:0;left.rotation.z=m==='talk'?Math.sin(s*4)*.16:m==='dance'?Math.sin(s*7)*.75:0;right.rotation.z=-left.rotation.z;if(spinning)character.rotation.y+=.012;if(playing){const p=Math.min((t-started)/8000,1);el('#progress').style.width=(p*100)+'%';if(p>=1){playing=false;el('#play').textContent='▶ Animate'}}renderer.render(scene,camera)}requestAnimationFrame(animate);
 el('#play').onclick=()=>{playing=!playing;if(playing){started=performance.now();el('#progress').style.width='0%'}el('#play').textContent=playing?'❚❚ Pause':'▶ Animate'};
 el('#spin').onclick=()=>{spinning=!spinning;status.textContent=spinning?'360° rotation on':'Rotation stopped'};
 el('#reset').onclick=()=>{character.rotation.set(0,0,0);camera.position.set(0,2.5,8.4);status.textContent='View reset'};
 el('#save').onclick=()=>{const a=document.createElement('a');a.download='punjabi-3d-character.png';a.href=renderer.domElement.toDataURL('image/png');a.click();status.textContent='Image download requested'};
 el('#apply').onclick=()=>{const s=el('#style').value;torso.material.color.set(s==='uncle'?'#d9b56c':s==='friend'?'#719879':'#17191f');setBackground(el('#background').value);status.textContent='Outfit and scene updated'};
-el('#speak').onclick=()=>{if(!('speechSynthesis'in window)){status.textContent='Speech playback unavailable in this browser';return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(el('#dialogue').value);u.lang='pa-IN';u.rate=.9;speechSynthesis.speak(u);status.textContent='Using a device voice if Punjabi is installed'};
+el('#speak').onclick=()=>{if(!('speechSynthesis'in window)){status.textContent='Speech playback unavailable in this browser';return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(el('#dialogue').value);u.lang='pa-IN';u.rate=.9;window.__sheruSpeaking=true;u.onend=()=>window.__sheruSpeaking=false;u.onerror=()=>window.__sheruSpeaking=false;speechSynthesis.speak(u);status.textContent='Punjabi speech started; voice availability depends on your iPhone'};
 el('#add').onclick=()=>{const s=el('#script');s.value+=(s.value?'\n\n':'')+'Scene: '+el('#dialogue').value;s.focus()};
 el('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('#script').value);status.textContent='Script copied'}catch(e){status.textContent='Clipboard not available; select and copy the script manually'}};
 </script></body></html>
